@@ -1,0 +1,21 @@
+import { Request, Response, NextFunction } from "express";
+import AppError from "../utils/appError/appError";
+
+export const globalErrorHandler = (
+  err: any,
+  req: Request,
+  res: Response,
+  next: NextFunction,
+) => {
+  let statusCode = 500;
+  let message = "internal server error";
+  if (err instanceof AppError) {
+    statusCode = err.statusCode;
+    message = err.message;
+  }
+
+  res.status(statusCode).json({
+    success: false,
+    message,
+  });
+};
