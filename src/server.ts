@@ -1,14 +1,16 @@
-import express from "express";
+import app from "./app";
 import config from "./config";
+import { initDB } from "./utils/db/initDB";
 
-const app = express();
+const main = async () => {
+  try {
+    await initDB();
+    app.listen(config.port, () => {
+      console.log(`server running at port ${config.port}`);
+    });
+  } catch (error) {
+    console.log(error);
+  }
+};
 
-app.use(express.json());
-
-app.get("/", (req, res) => {
-  res.status(200).json({ message: "root route", author: "nafis" });
-});
-
-app.listen(config.port, () => {
-  console.log(`server running at port ${config.port}`);
-});
+main();
