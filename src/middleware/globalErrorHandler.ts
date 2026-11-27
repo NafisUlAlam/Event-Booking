@@ -9,6 +9,7 @@ export const globalErrorHandler = (
 ) => {
   let statusCode = 500;
   let message = "internal server error";
+  console.log("globalhandler", err);
   if (err instanceof AppError) {
     statusCode = err.statusCode;
     message = err.message;
