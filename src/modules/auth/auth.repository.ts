@@ -19,6 +19,17 @@ const registerUserInDB = async (user: {
   return result.rows[0];
 };
 
+const findUserByEmail = async (email: string) => {
+  const result = await pool.query(
+    `
+    select * from users where email = $1 ;
+    `,
+    [email],
+  );
+  return result.rows;
+};
+
 export const authRepository = {
   registerUserInDB,
+  findUserByEmail,
 };

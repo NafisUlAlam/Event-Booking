@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import AppError from "../../utils/appError/appError";
 import { authRepository } from "./auth.repository";
+import { generateAccessToken } from "../../utils/jwtHelpers/generateAccessToken";
 
 const signUpUser = async (
   name: string,
@@ -16,7 +17,6 @@ const signUpUser = async (
     ) {
       throw new AppError(400, "validation failure");
     }
-    //if (!email.includes("@")) throw new AppError(400, "validation failure");
     const hashPassword = await bcrypt.hash(password, 10);
     const user = { name, email, password: hashPassword, role };
     const result = await authRepository.registerUserInDB(user);
@@ -29,6 +29,32 @@ const signUpUser = async (
   }
 };
 
+const loginUser = async (email: string, password: string) => {
+  try {
+    if (!email.includes("@")) throw new AppError(400, "validation failure");
+    const users = await authRepository.findUserByEmail(email);
+    if (users.length === 0)
+      throw new AppError(401, "invalid email or password");
+    const user = users[0];
+    //console.log("auth service finding user with email", user);
+    const match = await bcrypt.compare(password, user.password);
+    //console.log(match);
+    if (!match) throw new AppError(401, "invalid email or password");
+    const token = generateAccessToken({
+      id: user.id,
+      role: user.role,
+    });
+    //console.log("token in service", token);
+    delete user.password;
+    delete user.created_at;
+    delete user.updated_at;
+    return { token, user };
+  } catch (error) {
+    //console.log("login user error", error);
+    throw error;
+  }
+};
 export const authService = {
   signUpUser,
+  loginUser,
 };

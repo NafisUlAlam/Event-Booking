@@ -10,6 +10,14 @@ const signUpUser: RequestHandler = async (req, res, next) => {
   successResponse(res, 200, true, "User registered successfully", result);
 };
 
+const loginUser: RequestHandler = async (req, res, next) => {
+  const { email, password } = req.body;
+  const result = await authService.loginUser(email, password);
+  console.log("controller", result);
+  successResponse(res, 200, true, "Login successful", result);
+};
+
 export const authController = {
   signUpUser,
+  loginUser,
 };
