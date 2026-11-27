@@ -13,7 +13,7 @@ const signUpUser: RequestHandler = async (req, res, next) => {
 const loginUser: RequestHandler = async (req, res, next) => {
   const { email, password } = req.body;
   const result = await authService.loginUser(email, password);
-  console.log("controller", result);
+  //console.log("controller", result);
   successResponse(res, 200, true, "Login successful", result);
 };
 
