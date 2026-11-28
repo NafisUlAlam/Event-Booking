@@ -15,4 +15,12 @@ const createEvent: RequestHandler = async (req, res) => {
   successResponse(res, 201, true, "Event created successfully", result);
 };
 
-export const eventController = { createEvent };
+const getAllEvents: RequestHandler = async (req, res) => {
+  //console.log("event controller", req.query.search);
+
+  const search = req.query.search as string | undefined;
+  const result = await eventService.getAllEvents(search);
+  successResponse(res, 200, true, "Events retrieved successfully", result);
+};
+
+export const eventController = { createEvent, getAllEvents };

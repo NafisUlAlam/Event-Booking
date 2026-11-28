@@ -9,3 +9,5 @@ eventRouter.post(
   authenticateUserWrapper("organizer"),
   eventController.createEvent,
 );
+
+eventRouter.get("/", eventController.getAllEvents);

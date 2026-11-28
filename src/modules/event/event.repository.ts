@@ -22,4 +22,15 @@ const createEvent = async (eventObj: ICreateEvent, organizer_id: number) => {
   );
   return result;
 };
-export const eventRepository = { createEvent };
+
+const getAllevents = async (search?: string) => {
+  //console.log("repo", search);
+  const result = await pool.query(
+    `
+        select * from events where $1::text is null or  title ilike $1 or description ilike $1 order by created_at desc;
+        `,
+    [search ? `%${search}%` : null],
+  );
+  return result;
+};
+export const eventRepository = { createEvent, getAllevents };
