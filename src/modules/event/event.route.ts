@@ -1,7 +1,11 @@
 import { Router } from "express";
 import { eventController } from "./event.controller";
-import { authenticateUser } from "../../middleware/authMiddleware";
+import { authenticateUserWrapper } from "../../middleware/authMiddleware";
 
 export const eventRouter = Router();
 
-eventRouter.post("/", authenticateUser, eventController.createEvent);
+eventRouter.post(
+  "/",
+  authenticateUserWrapper("organizer"),
+  eventController.createEvent,
+);
