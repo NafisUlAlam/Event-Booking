@@ -33,4 +33,22 @@ const getAllevents = async (search?: string) => {
   );
   return result;
 };
-export const eventRepository = { createEvent, getAllevents };
+
+const getEventById = async (id: number) => {
+  console.log(id);
+  const result = await pool.query(
+    `
+        select events.*, 
+        users.id as user_id,
+        users.name,
+        users.email 
+        from events 
+        join users 
+        on events.organizer_id = users.id 
+        where events.id = $1;
+        `,
+    [id],
+  );
+  return result;
+};
+export const eventRepository = { createEvent, getAllevents, getEventById };
