@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import { eventService } from "./event.service";
 import { errorResponse } from "../../utils/customResponse/errorResponse";
-import { ICreateEvent, IEvent } from "./event.interface";
+import { ICreateEvent } from "./event.interface";
 import { successResponse } from "../../utils/customResponse/successResponse";
 
 const createEvent: RequestHandler = async (req, res) => {
