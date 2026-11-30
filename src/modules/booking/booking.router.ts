@@ -9,3 +9,9 @@ bookingRouter.post(
   authenticateUserWrapper("attendee", "organizer"),
   bookingController.bookTickets,
 );
+
+bookingRouter.get(
+  "/",
+  authenticateUserWrapper("attendee", "organizer"),
+  bookingController.getBookingsById,
+);

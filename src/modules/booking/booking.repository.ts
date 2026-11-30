@@ -39,8 +39,34 @@ const bookTickets = async (bookObj: ICreateBooking) => {
   );
   return result;
 };
+
+const getBookingsById = async (attendee_id: number) => {
+  const result = await pool.query(
+    `
+    select
+    bookings.id as id,
+    bookings.tickets_booked as tickets_booked,
+    bookings.total_price as total_price,
+    bookings.status as status,
+    bookings.created_at as created_at,
+    events.id as event_id,
+    events.title as event_title,
+    events.date as event_date,
+    events.location as event_location 
+    from bookings
+    join events
+    on bookings.event_id = events.id
+    where
+    attendee_id = $1
+    order by bookings.created_at desc
+    `,
+    [attendee_id],
+  );
+  return result;
+};
 export const bookingRepository = {
   bookTickets,
   getEventByID,
   decreaseAvailableSeats,
+  getBookingsById,
 };

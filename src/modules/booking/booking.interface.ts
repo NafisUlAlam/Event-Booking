@@ -10,3 +10,17 @@ export interface ICreateBooking {
   total_price: number;
   status: "confirmed" | "cancelled";
 }
+
+export interface IBookingWithEvent {
+  id: number;
+
+  event_id: number;
+  event_title: string;
+  event_date: string;
+  event_location: string;
+
+  tickets_booked: number;
+  total_price: string;
+  status: string;
+  created_at: string;
+}

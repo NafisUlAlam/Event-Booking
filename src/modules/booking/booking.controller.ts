@@ -12,8 +12,13 @@ const bookTickets: RequestHandler = async (req, res) => {
     tickets_booked,
     user,
   );
-  console.log(result);
+  //console.log(result);
   successResponse(res, 201, true, "Tickets booked successfully", result);
 };
 
-export const bookingController = { bookTickets };
+const getBookingsById: RequestHandler = async (req, res) => {
+  const { id } = req.user!;
+  const result = await bookingService.getBookingsById(id);
+  successResponse(res, 200, true, "Bookings retrieved successfully", result);
+};
+export const bookingController = { bookTickets, getBookingsById };
