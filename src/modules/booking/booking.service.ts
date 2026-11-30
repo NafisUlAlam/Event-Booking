@@ -60,4 +60,35 @@ const getBookingsById = async (attendee_id: number) => {
     throw error;
   }
 };
-export const bookingService = { bookTickets, getBookingsById };
+
+const cancelBookingById = async (
+  booking_id: string | string[] | undefined,
+  user: myJwtPayload,
+) => {
+  try {
+    if (booking_id === undefined || Array.isArray(booking_id))
+      throw new AppError(400, "invalid id");
+    const id = Number(booking_id);
+    if (isNaN(id)) throw new AppError(400, "invalid id");
+    const booking = await bookingRepository.getBookingById(id);
+    if (booking.rows.length === 0) throw new AppError(404, "booking not found");
+    if (booking.rows[0].attendee_id !== user.id)
+      throw new AppError(403, "booking belongs to another user");
+    if (booking.rows[0].status === "cancelled")
+      throw new AppError(409, "already cancelled");
+    if (new Date(booking.rows[0].date).getTime() < Date.now())
+      throw new AppError(400, "event already passed");
+    const result = await bookingRepository.cancelBookingById(id);
+    if (result.rows.length === 0)
+      throw new AppError(500, "internal server error");
+    return result.rows[0];
+  } catch (error) {
+    console.log(error);
+    throw error;
+  }
+};
+export const bookingService = {
+  bookTickets,
+  getBookingsById,
+  cancelBookingById,
+};

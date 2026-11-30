@@ -15,3 +15,9 @@ bookingRouter.get(
   authenticateUserWrapper("attendee", "organizer"),
   bookingController.getBookingsById,
 );
+
+bookingRouter.patch(
+  "/:id/cancel",
+  authenticateUserWrapper("attendee", "organizer"),
+  bookingController.cancelBookingById,
+);

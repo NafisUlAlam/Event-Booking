@@ -40,6 +40,7 @@ const bookTickets = async (bookObj: ICreateBooking) => {
   return result;
 };
 
+//this gets all the bookings based on attendee_id
 const getBookingsById = async (attendee_id: number) => {
   const result = await pool.query(
     `
@@ -64,9 +65,58 @@ const getBookingsById = async (attendee_id: number) => {
   );
   return result;
 };
+
+// this gets a single booking by its id
+const getBookingById = async (id: number) => {
+  const result = await pool.query(
+    `
+  select bookings.id,
+  bookings.attendee_id,
+  bookings.event_id,
+  bookings.tickets_booked,
+  bookings.total_price,
+  bookings.status,
+  events.date 
+  from bookings 
+  join events 
+  on bookings.event_id = events.id
+  where bookings.id = $1
+  `,
+    [id],
+  );
+  return result;
+};
+
+//cancelling a single booking status to cancelled and returning the tickets_booked to the events available_seats
+const cancelBookingById = async (id: number) => {
+  const result = await pool.query(
+    `
+    with updated_bookings as
+    (
+    update bookings 
+    set 
+    status = 'cancelled',
+    updated_at = now()
+    where id = $1
+    returning id, event_id, attendee_id,tickets_booked,total_price,status,
+    created_at , updated_at  
+    )
+
+    update events 
+    set available_seats = events.available_seats + updated_bookings.tickets_booked,
+    updated_at = now()
+    from updated_bookings
+    where events.id = updated_bookings.event_id returning updated_bookings.*
+    `,
+    [id],
+  );
+  return result;
+};
 export const bookingRepository = {
   bookTickets,
   getEventByID,
   decreaseAvailableSeats,
   getBookingsById,
+  cancelBookingById,
+  getBookingById,
 };
