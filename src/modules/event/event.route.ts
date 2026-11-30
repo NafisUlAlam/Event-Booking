@@ -19,3 +19,9 @@ eventRouter.patch(
   authenticateUserWrapper("organizer"),
   eventController.updateEventById,
 );
+
+eventRouter.delete(
+  "/:id",
+  authenticateUserWrapper("organizer"),
+  eventController.deleteEventById,
+);

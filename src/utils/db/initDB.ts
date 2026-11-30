@@ -34,7 +34,7 @@ export const initDB = async () => {
     await pool.query(`
             CREATE TABLE IF NOT EXISTS bookings(
             id SERIAL PRIMARY KEY, 
-            event_id int  NOT NULL REFERENCES events(id), 
+            event_id int  NOT NULL REFERENCES events(id) on delete cascade, 
             attendee_id int not null REFERENCES users(id), 
             tickets_booked int not null check(tickets_booked > 0),
             total_price NUMERIC(10,2) not null, 
@@ -46,6 +46,12 @@ export const initDB = async () => {
     const result = await pool.query(`
               SHOW TIME ZONE;
               `);
+    // await pool.query(`alter table bookings drop constraint bookings_event_id_fkey;
+
+    //             alter table bookings add constraint bookings_event_id_fkey
+    //             foreign key (event_id)
+    //             references events(id)
+    //             on delete cascade;`);
     console.log("timezone ", result.rows);
   } catch (error) {
     console.log(error);

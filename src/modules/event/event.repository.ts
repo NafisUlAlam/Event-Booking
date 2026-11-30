@@ -35,7 +35,7 @@ const getAllevents = async (search?: string) => {
 };
 
 const getEventById = async (id: number) => {
-  console.log(id);
+  //console.log(id);
   const result = await pool.query(
     `
         select events.*, 
@@ -100,10 +100,43 @@ const updateEventById = async (
   );
   return result;
 };
+
+const getSingleEventById = async (id: number) => {
+  return await pool.query(
+    `
+    select * from events 
+    where id = $1
+    `,
+    [id],
+  );
+};
+
+const isConfirmedBooking = async (id: number) => {
+  return await pool.query(
+    `
+    select exists
+    (select 1 from bookings
+    where event_id = $1 and status = 'confirmed') as exists
+    `,
+    [id],
+  );
+};
+
+const deleteEventById = async (id: number) => {
+  return await pool.query(
+    `
+    delete from events where id = $1 returning *
+    `,
+    [id],
+  );
+};
 export const eventRepository = {
   createEvent,
   getAllevents,
   getEventById,
   updateEventById,
   getSumOfTicketsSold,
+  getSingleEventById,
+  isConfirmedBooking,
+  deleteEventById,
 };

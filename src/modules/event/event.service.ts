@@ -99,9 +99,38 @@ const updateEventById = async (
     throw error;
   }
 };
+
+const deleteEventById = async (
+  user: myJwtPayload,
+  id: string | string[] | undefined,
+) => {
+  try {
+    if (id === undefined || Array.isArray(id))
+      throw new AppError(400, "invalid id");
+    const convertedId = Number(id);
+    if (isNaN(convertedId)) throw new AppError(400, "invalid id");
+    const event = await eventRepository.getSingleEventById(convertedId);
+    if (event.rows.length === 0) throw new AppError(404, "event not found");
+    if (event.rows[0].organizer_id !== user.id)
+      throw new AppError(403, "not the owner");
+    //console.log(event.rows[0]);
+    const confirmedBooking =
+      await eventRepository.isConfirmedBooking(convertedId);
+    console.log(confirmedBooking);
+    if (confirmedBooking.rows[0].exists === true)
+      throw new AppError(400, "event has confirmed bookings");
+    const result = await eventRepository.deleteEventById(convertedId);
+    if (result.rows.length === 0)
+      throw new AppError(500, "internal server error");
+    return result.rows[0];
+  } catch (error) {
+    throw error;
+  }
+};
 export const eventService = {
   createEvent,
   getAllEvents,
   getEventById,
   updateEventById,
+  deleteEventById,
 };

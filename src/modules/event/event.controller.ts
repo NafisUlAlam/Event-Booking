@@ -37,9 +37,16 @@ const updateEventById: RequestHandler = async (req, res) => {
   successResponse(res, 200, true, "Event updated successfully", result);
 };
 
+const deleteEventById: RequestHandler = async (req, res) => {
+  const user = req.user!;
+  const id = req.params.id;
+  const result = await eventService.deleteEventById(user, id);
+  successResponse(res, 200, true, "Event deleted successfully", null);
+};
 export const eventController = {
   createEvent,
   getAllEvents,
   getEventById,
   updateEventById,
+  deleteEventById,
 };
