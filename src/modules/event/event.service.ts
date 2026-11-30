@@ -1,4 +1,5 @@
 import AppError from "../../utils/appError/appError";
+import { myJwtPayload } from "../../utils/customDeclarationTypes/custom";
 import { ICreateEvent, IEvent } from "./event.interface";
 import { eventRepository } from "./event.repository";
 
@@ -9,7 +10,7 @@ const createEvent = async (eventObj: ICreateEvent, id: number) => {
     if (result.rows.length === 0) throw new AppError(400, "validation failure");
     return result.rows[0];
   } catch (error) {
-    console.log(error);
+    //console.log(error);
     throw error;
   }
 };
@@ -28,7 +29,7 @@ const getAllEvents = async (search?: string) => {
 const getEventById = async (id: string | string[] | undefined) => {
   try {
     const convertedId = Number(id);
-    console.log("convertedid", convertedId);
+    //console.log("convertedid", convertedId);
     if (isNaN(convertedId)) throw new AppError(400, "invalid id");
     const result = await eventRepository.getEventById(convertedId);
     if (result.rowCount === 0) throw new AppError(404, "event not found");
@@ -59,4 +60,48 @@ const getEventById = async (id: string | string[] | undefined) => {
     throw error;
   }
 };
-export const eventService = { createEvent, getAllEvents, getEventById };
+
+const updateEventById = async (
+  id: string | string[] | undefined,
+  user: myJwtPayload,
+  payload: Partial<ICreateEvent>,
+) => {
+  try {
+    if (id === undefined || Array.isArray(id))
+      throw new AppError(400, "invalid id");
+    const convertedId = Number(id);
+    if (isNaN(convertedId)) throw new AppError(400, "invalid id");
+    const event = await eventRepository.getEventById(convertedId);
+    if (event.rows.length === 0) throw new AppError(404, "event not found");
+    if (event.rows[0].organizer_id !== user.id)
+      throw new AppError(403, "not the owner");
+    if (payload === undefined || Object.keys(payload).length === 0)
+      throw new AppError(400, "empty body");
+    const sum = await eventRepository.getSumOfTicketsSold(convertedId);
+    const totalConfirmedTickets = Number(sum.rows[0].total_confirmed_tickets);
+    const { total_seats } = payload;
+    let available_seats = undefined;
+    if (total_seats !== undefined) {
+      available_seats = total_seats - totalConfirmedTickets;
+      if (available_seats < 0)
+        throw new AppError(400, "total_seats below tickets sold");
+    }
+
+    const result = await eventRepository.updateEventById(
+      payload,
+      available_seats,
+      convertedId,
+    );
+    if (result.rows.length === 0)
+      throw new AppError(500, "internal server error");
+    return result.rows[0];
+  } catch (error) {
+    throw error;
+  }
+};
+export const eventService = {
+  createEvent,
+  getAllEvents,
+  getEventById,
+  updateEventById,
+};

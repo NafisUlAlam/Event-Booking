@@ -51,4 +51,59 @@ const getEventById = async (id: number) => {
   );
   return result;
 };
-export const eventRepository = { createEvent, getAllevents, getEventById };
+
+const getSumOfTicketsSold = async (id: number) => {
+  const result = await pool.query(
+    `
+    select sum(tickets_booked) as total_confirmed_tickets
+    from bookings
+    where event_id = $1 and status = 'confirmed'
+    `,
+    [id],
+  );
+  return result;
+};
+
+const updateEventById = async (
+  payload: Partial<ICreateEvent>,
+  available_seats: number | undefined,
+  id: number,
+) => {
+  const { category, date, description, location, price, title, total_seats } =
+    payload;
+  const result = await pool.query(
+    `
+    update events 
+    set 
+    category = coalesce($1, category), 
+    date = coalesce($2, date), 
+    description = coalesce($3, description), 
+    location = coalesce($4,location ), 
+    price = coalesce($5,price ), 
+    title = coalesce($6, title),
+    total_seats = coalesce($7,total_seats ),
+    available_seats = coalesce($8, available_seats),
+    updated_at = now()
+    where id = $9 returning *
+    `,
+    [
+      category ?? null,
+      date ?? null,
+      description ?? null,
+      location ?? null,
+      price ?? null,
+      title ?? null,
+      total_seats ?? null,
+      available_seats ?? null,
+      id,
+    ],
+  );
+  return result;
+};
+export const eventRepository = {
+  createEvent,
+  getAllevents,
+  getEventById,
+  updateEventById,
+  getSumOfTicketsSold,
+};
