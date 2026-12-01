@@ -9,20 +9,24 @@ const signUpUser = async (
   password: string,
   role?: string,
 ) => {
+  //console.log(name, email, password);
   try {
     if (!role) role = "attendee";
     if (
       !(role === "attendee" || role === "organizer") ||
-      !email.includes("@")
+      !email.includes("@") ||
+      !name ||
+      !email ||
+      !password
     ) {
-      throw new AppError(400, "validation failure");
+      throw new AppError(400, "name/email/password required");
     }
     const hashPassword = await bcrypt.hash(password, 10);
     const user = { name, email, password: hashPassword, role };
     const result = await authRepository.registerUserInDB(user);
     return result;
   } catch (error: any) {
-    console.log("from auth service", error);
+    //console.log("from auth service", error);
     if (error.code === "23505")
       throw new AppError(409, "email already registered");
     throw error;
