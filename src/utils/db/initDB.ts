@@ -25,7 +25,7 @@ export const initDB = async () => {
             location varchar(255) not null,
             total_seats int not null check(total_seats > 0),
             available_seats int not null check(available_seats > 0 and available_seats <= total_seats),
-            price NUMERIC(10,2) not null check(price >= 0),
+            price NUMERIC(10,2) not null check(price > 0),
             organizer_id int not null REFERENCES users(id) ,
             created_at TIMESTAMPTZ default Now(), 
             updated_at TIMESTAMPTZ default Now()

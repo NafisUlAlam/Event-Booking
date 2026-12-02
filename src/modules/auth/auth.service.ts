@@ -35,7 +35,8 @@ const signUpUser = async (
 
 const loginUser = async (email: string, password: string) => {
   try {
-    if (!email.includes("@")) throw new AppError(400, "validation failure");
+    if (!email.includes("@"))
+      throw new AppError(400, "please provide a valid email");
     const users = await authRepository.findUserByEmail(email);
     if (users.length === 0)
       throw new AppError(401, "invalid email or password");

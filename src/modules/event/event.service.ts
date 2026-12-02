@@ -5,6 +5,37 @@ import { eventRepository } from "./event.repository";
 
 const createEvent = async (eventObj: ICreateEvent, id: number) => {
   try {
+    const { category, date, description, location, price, title, total_seats } =
+      eventObj;
+    if (
+      !category ||
+      category.trim().toLowerCase() === "null" ||
+      !date ||
+      !description ||
+      description.trim().toLowerCase() === "null" ||
+      !location ||
+      location.trim().toLowerCase() === "null" ||
+      !title ||
+      title.trim().toLowerCase() === "null"
+    )
+      throw new AppError(
+        400,
+        "category, date, description, location,title can not be null or empty",
+      );
+    if (total_seats <= 0)
+      throw new AppError(400, "validation failure", [
+        {
+          field: "total_seats",
+          message: "Must be at least 1",
+        },
+      ]);
+    if (price <= 0)
+      throw new AppError(400, "validation failure", [
+        {
+          field: "price",
+          message: "Must be at positive value",
+        },
+      ]);
     const result = await eventRepository.createEvent(eventObj, id);
     //console.log(result.rows[0]);
     if (result.rows.length === 0) throw new AppError(400, "validation failure");
@@ -79,13 +110,29 @@ const updateEventById = async (
       throw new AppError(400, "empty body");
     const sum = await eventRepository.getSumOfTicketsSold(convertedId);
     const totalConfirmedTickets = Number(sum.rows[0].total_confirmed_tickets);
-    const { total_seats } = payload;
+    const { total_seats, category, date, description, location, price, title } =
+      payload;
     let available_seats = undefined;
     if (total_seats !== undefined) {
+      if (total_seats <= 0)
+        throw new AppError(400, "total_seats can not be negative");
       available_seats = total_seats - totalConfirmedTickets;
       if (available_seats < 0)
         throw new AppError(400, "total_seats below tickets sold");
     }
+    //console.log(payload.title?.length);
+    if (category !== undefined && category?.length === 0)
+      throw new AppError(400, "category can't be empty string");
+    if (description !== undefined && description?.length === 0)
+      throw new AppError(400, "description can't be empty string");
+    if (location !== undefined && location?.length === 0)
+      throw new AppError(400, "location can't be empty string");
+    if (title !== undefined && title?.length === 0)
+      throw new AppError(400, "title can't be empty string");
+    if (date !== undefined && new Date(date).getTime() < Date.now())
+      throw new AppError(400, "event date can not be in the past");
+    if (price !== undefined && price <= 0)
+      throw new AppError(400, "price must be positive");
 
     const result = await eventRepository.updateEventById(
       payload,
@@ -95,7 +142,11 @@ const updateEventById = async (
     if (result.rows.length === 0)
       throw new AppError(500, "internal server error");
     return result.rows[0];
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.routine === "DateTimeParseError")
+      throw new AppError(400, "validation failure", [
+        { field: "date", message: "invalid input syntax for date time" },
+      ]);
     throw error;
   }
 };
