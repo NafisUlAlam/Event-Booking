@@ -9,6 +9,18 @@ const bookTickets = async (
   tickets_booked: number,
   user: myJwtPayload,
 ) => {
+  if (typeof tickets_booked !== "number")
+    throw new AppError(400, "validation failure", [
+      { field: "tickets_booked", message: "must be number" },
+    ]);
+  if (tickets_booked <= 0)
+    throw new AppError(400, "validation failure", [
+      { field: "tickets_booked", message: "must be positive" },
+    ]);
+  if (typeof event_id !== "number")
+    throw new AppError(400, "validation failure", [
+      { field: "event_id", message: "must be number" },
+    ]);
   let result = await bookingRepository.getEventByID(event_id);
   if (result.rows.length === 0) throw new AppError(404, "event not found");
   if (result.rows[0].organizer_id === user.id)
